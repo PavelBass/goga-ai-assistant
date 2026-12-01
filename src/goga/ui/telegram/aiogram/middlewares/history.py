@@ -15,6 +15,7 @@
 """
 
 import asyncio
+import datetime as dt
 import json
 import logging
 import mimetypes
@@ -183,11 +184,15 @@ def extract_message_fields(message: Message, *, store_raw: bool) -> dict:
     """
     entities = message.entities or message.caption_entities
     origin = message.forward_origin
+    edit_date = message.edit_date
+    # aiogram 3.22 отдаёт edit_date как unix timestamp (int), а date — как datetime
+    if isinstance(edit_date, int):
+        edit_date = dt.datetime.fromtimestamp(edit_date, tz=dt.UTC)
     return {
         'chat_id': message.chat.id,
         'tg_message_id': message.message_id,
         'date': message.date,
-        'edit_date': message.edit_date,
+        'edit_date': edit_date,
         'content_type': _content_type(message),
         'sender_user_id': message.from_user.id if message.from_user else None,
         'sender_username': message.from_user.username if message.from_user else None,

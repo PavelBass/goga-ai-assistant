@@ -93,6 +93,25 @@ def test_extract_media_none_for_text():
     assert extract_media(_text_message()) is None
 
 
+def test_extract_edit_date_unix_timestamp_to_datetime():
+    """edit_date aiogram (unix timestamp, int) приводится к datetime UTC для БД"""
+    message = Message(
+        message_id=13,
+        date=dt.datetime(2026, 6, 3, 12, 0, tzinfo=dt.UTC),
+        edit_date=1796112117,
+        chat=Chat(id=_CHAT_ID, type='supergroup'),
+        from_user=User(id=2, is_bot=False, first_name='Игорь'),
+        text='Переслал',
+    )
+    fields = extract_message_fields(message, store_raw=False)
+    assert fields['edit_date'] == dt.datetime.fromtimestamp(1796112117, tz=dt.UTC)
+
+
+def test_extract_edit_date_none_stays_none():
+    """У сообщения без правки edit_date остаётся None"""
+    assert extract_message_fields(_text_message(), store_raw=False)['edit_date'] is None
+
+
 class _Sentinel:
     """Имитация aiogram.client.default.Default — несериализуемого в JSON"""
 
